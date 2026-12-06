@@ -1,0 +1,16 @@
+.env
+.env.*
+data
+static/images/generated
+.tmp*
+frontend
+logs
+tests
+.git
+**/.git
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.venv
+**/venv
+*.md

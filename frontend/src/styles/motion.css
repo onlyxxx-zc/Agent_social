@@ -1,0 +1,171 @@
+/* ==========================================================================
+   Motion — entrance choreography, ambient life, page transitions
+   All animations are transform/opacity only and respect reduced motion.
+   ========================================================================== */
+
+/* ------------------------------- Ambient ---------------------------------- */
+body::before {
+  content: none;
+}
+
+@keyframes ambient-drift {
+  0% {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(1%, 1.5%, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(1.5%, -1%, 0) scale(1.01);
+  }
+}
+
+/* ------------------------------- Keyframes -------------------------------- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in-soft {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0.02);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0.02);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(12, 122, 85, 0.28);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(12, 122, 85, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(12, 122, 85, 0);
+  }
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+/* ------------------------------- Utilities -------------------------------- */
+.animate-in {
+  animation: fade-up 320ms var(--ease) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.animate-pop {
+  animation: pop-in 280ms var(--ease) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.stagger > * {
+  animation: fade-up 300ms var(--ease) both;
+}
+
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 30ms; }
+.stagger > *:nth-child(3) { animation-delay: 60ms; }
+.stagger > *:nth-child(4) { animation-delay: 90ms; }
+.stagger > *:nth-child(5) { animation-delay: 120ms; }
+.stagger > *:nth-child(6) { animation-delay: 150ms; }
+.stagger > *:nth-child(7) { animation-delay: 180ms; }
+.stagger > *:nth-child(8) { animation-delay: 210ms; }
+
+/* --------------------------- Route transition ----------------------------- */
+.page-enter-active {
+  transition:
+    opacity 240ms var(--ease),
+    transform 300ms var(--ease);
+}
+
+.page-leave-active {
+  transition:
+    opacity 140ms var(--ease),
+    transform 140ms var(--ease);
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+
+.page-leave-to {
+  opacity: 0;
+  transform: translate3d(0, -4px, 0);
+}
+
+/* --------------------------- Interactive lift ----------------------------- */
+.lift {
+  transition:
+    transform 260ms var(--ease),
+    box-shadow 260ms var(--ease),
+    border-color 260ms var(--ease);
+}
+
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}

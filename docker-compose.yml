@@ -1,0 +1,66 @@
+# 本项目的容器化部署。一条命令启动数据库、后端和前端。
+# 网站入口只绑定 127.0.0.1:8088。后端不占用宿主机端口，由前端 Nginx 转发。
+# 数据库沿用已有数据卷，宿主机端口仍是 127.0.0.1:5460。
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: graph-xiaohongshu-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: langgraph_db
+    ports:
+      - "127.0.0.1:5460:5432"
+    volumes:
+      - graph_xiaohongshu_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d langgraph_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: graph-xiaohongshu-backend
+    container_name: graph-xiaohongshu-api
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD}@db:5432/langgraph_db
+      POSTGRES_URI: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/langgraph_db
+      DEBUG: "false"
+      LOG_CONSOLE: "true"
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+    volumes:
+      - graph_xiaohongshu_generated:/app/static/images/generated
+      - graph_xiaohongshu_logs:/app/logs
+      - ./data/platform_metrics:/app/data/platform_metrics
+      - ./data/publish:/app/data/publish
+      - ./data/platform_sessions:/app/data/platform_sessions
+      - ./data/app_config:/app/data/app_config
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: graph-xiaohongshu-web
+    container_name: graph-xiaohongshu-web
+    ports:
+      - "127.0.0.1:8088:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  graph_xiaohongshu_pgdata:
+    external: true
+    name: graph_xiaohongshu_pgdata
+  graph_xiaohongshu_generated:
+  graph_xiaohongshu_logs:

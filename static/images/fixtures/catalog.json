@@ -1,0 +1,114 @@
+[
+  {
+    "asset_id": "fix-SKU-1001",
+    "url": "/static/images/fixtures/sku-1001.jpg",
+    "role": "product",
+    "product_id": "SKU-1001",
+    "product_name": "云感睡衣套装"
+  },
+  {
+    "asset_id": "fix-SKU-1002",
+    "url": "/static/images/fixtures/sku-1002.jpg",
+    "role": "product",
+    "product_id": "SKU-1002",
+    "product_name": "雾面陶瓷马克杯"
+  },
+  {
+    "asset_id": "fix-SKU-1003",
+    "url": "/static/images/fixtures/sku-1003.jpg",
+    "role": "product",
+    "product_id": "SKU-1003",
+    "product_name": "开放式蓝牙耳机"
+  },
+  {
+    "asset_id": "fix-SKU-1004",
+    "url": "/static/images/fixtures/sku-1004.jpg",
+    "role": "product",
+    "product_id": "SKU-1004",
+    "product_name": "婴儿手口湿巾"
+  },
+  {
+    "asset_id": "fix-SKU-1005",
+    "url": "/static/images/fixtures/sku-1005.jpg",
+    "role": "product",
+    "product_id": "SKU-1005",
+    "product_name": "加厚瑜伽垫"
+  },
+  {
+    "asset_id": "fix-SKU-1006",
+    "url": "/static/images/fixtures/sku-1006.jpg",
+    "role": "product",
+    "product_id": "SKU-1006",
+    "product_name": "浅烘咖啡豆"
+  },
+  {
+    "asset_id": "fix-SKU-1007",
+    "url": "/static/images/fixtures/sku-1007.jpg",
+    "role": "product",
+    "product_id": "SKU-1007",
+    "product_name": "反光宠物牵引绳"
+  },
+  {
+    "asset_id": "fix-SKU-1008",
+    "url": "/static/images/fixtures/sku-1008.jpg",
+    "role": "product",
+    "product_id": "SKU-1008",
+    "product_name": "阅读台灯"
+  },
+  {
+    "asset_id": "fix-SKU-1009",
+    "url": "/static/images/fixtures/sku-1009.jpg",
+    "role": "product",
+    "product_id": "SKU-1009",
+    "product_name": "轻量跑鞋"
+  },
+  {
+    "asset_id": "fix-SKU-1010",
+    "url": "/static/images/fixtures/sku-1010.jpg",
+    "role": "product",
+    "product_id": "SKU-1010",
+    "product_name": "补水面膜"
+  },
+  {
+    "asset_id": "fix-SKU-1011",
+    "url": "/static/images/fixtures/sku-1011.jpg",
+    "role": "product",
+    "product_id": "SKU-1011",
+    "product_name": "登机行李箱"
+  },
+  {
+    "asset_id": "fix-SKU-1012",
+    "url": "/static/images/fixtures/sku-1012.jpg",
+    "role": "product",
+    "product_id": "SKU-1012",
+    "product_name": "布艺儿童绘本"
+  },
+  {
+    "asset_id": "fix-SKU-1013",
+    "url": "/static/images/fixtures/sku-1013.jpg",
+    "role": "product",
+    "product_id": "SKU-1013",
+    "product_name": "小型空气炸锅"
+  },
+  {
+    "asset_id": "fix-SKU-1014",
+    "url": "/static/images/fixtures/sku-1014.jpg",
+    "role": "product",
+    "product_id": "SKU-1014",
+    "product_name": "偏光太阳镜"
+  },
+  {
+    "asset_id": "fix-SKU-1015",
+    "url": "/static/images/fixtures/sku-1015.jpg",
+    "role": "product",
+    "product_id": "SKU-1015",
+    "product_name": "氨基酸洗发水"
+  },
+  {
+    "asset_id": "fix-SKU-1016",
+    "url": "/static/images/fixtures/sku-1016.jpg",
+    "role": "product",
+    "product_id": "SKU-1016",
+    "product_name": "网布办公椅"
+  }
+]

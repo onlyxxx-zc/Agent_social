@@ -1,251 +1,47 @@
-# AI 内容运营助手 - 后端服务
+# 电商产品运营助手
 
-基于 LangGraph 1.0+ 和 FastAPI 构建的自动化内容生成工作流服务。
+给电商内容团队用的工作台。从一份商品资料出发，按小红书、抖音或微信公众号的风格生成选题、写文案、配图。运营人员选题、审稿、审图后再发布，发布后可回到同一个工作台查看平台数据。
 
-## 功能特性
+**工作流：** 选择商品和平台 → 生成并选定选题 → 审核或退回文案 → 确认配图 → 发布或导出 → 回看运营数据。
 
-- **AI 选题生成**: 根据主题方向自动生成候选选题
-- **AI 文章撰写**: 根据选定选题生成技术文章
-- **Human-in-the-loop**: 支持人工介入的选题和审稿机制
-- **配图生成**: 自动提取视觉要点并生成配图
-- **状态持久化**: 使用 PostgreSQL 持久化工作流状态
+## 界面预览
 
-## 技术栈
+### 创作台
 
-- **Python 3.10+**
-- **FastAPI** - 异步 Web 框架
-- **LangGraph 1.0+** - 工作流编排
-- **PostgreSQL** - 数据持久化
-- **SQLAlchemy** - 异步 ORM
-- **Pydantic** - 数据验证
+选择目标平台并从资料库关联商品。工作流会保存进度，选题、审稿和审图可以分开完成。
 
-## 快速开始
+![实际创作台：已选择小红书和演示商品云感睡衣套装](docs/screenshots/studio.png)
 
-推荐从仓库根目录使用 Docker Compose 启动。先将 `.env.example` 复制为 `.env`，设置 `POSTGRES_PASSWORD`、`JWT_SECRET_KEY` 和 `IMAGE_API_KEY`。若配图服务使用自定义地址或模型，一并填写 `IMAGE_BASE_URL` 和 `IMAGE_MODEL`。然后运行下面两条命令。
+### 产品资料库
+
+集中整理商品介绍、规格卖点和参考图。创作时可先匹配已有商品图；需要补图时可使用图像模型生成，并对单张生成图填写意见重绘。
+
+![实际产品资料库：用卡片展示 16 件演示商品及商品图](docs/screenshots/library.png)
+
+### 运营看板
+
+连接平台后可同步阅读或播放、互动等数据，按平台、内容和时间查看趋势与复盘。下图使用应用内置的「示例数据」模式。
+
+![实际运营看板：内置示例数据展示核心指标、趋势和平台分布](docs/screenshots/operations.png)
+
+## 本地启动
+
+需要 Docker 和 Docker Compose。复制 `.env.example` 为 `.env`，填写 `POSTGRES_PASSWORD`、`JWT_SECRET_KEY` 和 `IMAGE_API_KEY`。如果使用自定义配图服务，再填写 `IMAGE_BASE_URL` 和 `IMAGE_MODEL`。
 
 ```bash
 docker volume create graph_xiaohongshu_pgdata
 docker compose up -d --build
 ```
 
-打开 <http://127.0.0.1:8088>，登录后在系统设置填写模型配置。`.env`、平台登录状态和运营数据保存在本机。
+打开 [工作台](http://127.0.0.1:8088)，注册本地账号并在「系统配置」里填写文本模型的密钥、接口地址和模型。首次启动时，空的资料库会自动补入演示商品，可在「产品资料」查看。API 文档在 [`/docs`](http://127.0.0.1:8088/docs)。
 
-下面是在宿主机上直接启动后端的步骤。
+如需实发，在「系统配置」启用发布，并在「运营数据 → 账号与粉丝」登录对应平台。发布可能需要在平台侧扫码或人工确认。未连接账号时，可以先整理内容并导出 HTML。
 
-### 1. 环境准备
+## 技术实现
 
-确保本地已安装并运行 PostgreSQL：
+- **Vue 3 + Vite**：创作工作流、产品资料和运营看板。
+- **FastAPI + LangGraph**：通过流式接口更新进度，在人工选择和审核处暂停，支持从历史记录继续创作。
+- **PostgreSQL + pgvector**：保存账户、工作流状态、商品资料和指标。向量检索可选，未配置向量模型时支持编号和名称匹配。
+- **Docker Compose + Playwright**：本地容器部署与平台浏览器流程；微信公众号也支持配置官方接口。
 
-```bash
-# Windows - 确认 PostgreSQL 服务运行
-# 可以在服务管理器中查看 postgresql 服务状态
-
-# 创建数据库
-psql -U postgres -c "CREATE DATABASE langgraph_db;"
-```
-
-### 2. 安装依赖
-
-```bash
-python -m venv venv
-
-# Windows
-.\venv\Scripts\activate
-
-# Linux/Mac
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-### 3. 配置环境变量
-
-将 `.env.example` 复制为 `.env`，按宿主机 PostgreSQL 配置填写数据库连接，并设置 `JWT_SECRET_KEY` 和 `IMAGE_API_KEY`。
-
-```env
-DATABASE_URL=postgresql+asyncpg://postgres:your_password@localhost:5432/langgraph_db
-POSTGRES_URI=postgresql://postgres:your_password@localhost:5432/langgraph_db
-```
-
-### 4. 启动服务
-
-```bash
-# 方式 1: 使用 uvicorn
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-
-# 方式 2: 直接运行
-python -m app.main
-```
-
-### 5. 访问 API 文档
-
-打开浏览器访问: http://localhost:8000/docs
-
-## API 接口
-
-### 启动工作流
-
-```bash
-POST /api/v1/workflow/start
-Content-Type: application/json
-
-{
-    "topic_direction": "AI技术",
-    "content_style": "xiaohongshu"
-}
-```
-
-**响应示例:**
-
-```json
-{
-    "thread_id": "550e8400-e29b-41d4-a716-446655440000",
-    "status": "topics_generated",
-    "generated_topics": [
-        "LangGraph入门：构建你的第一个AI工作流 - AI技术方向",
-        "AI Agent实战：从零搭建智能助手 - AI技术方向",
-        "Python高并发编程：asyncio深度解析 - AI技术方向"
-    ],
-    "message": "工作流已启动，请选择一个选题继续"
-}
-```
-
-### 获取工作流状态
-
-```bash
-GET /api/v1/workflow/state/{thread_id}
-```
-
-### 恢复工作流 - 选择选题
-
-```bash
-POST /api/v1/workflow/resume/{thread_id}
-Content-Type: application/json
-
-{
-    "action": "select_topic",
-    "data": {
-        "selected_topic": "LangGraph入门：构建你的第一个AI工作流"
-    }
-}
-```
-
-### 恢复工作流 - 审核通过
-
-```bash
-POST /api/v1/workflow/resume/{thread_id}
-Content-Type: application/json
-
-{
-    "action": "approve"
-}
-```
-
-### 恢复工作流 - 审核驳回
-
-```bash
-POST /api/v1/workflow/resume/{thread_id}
-Content-Type: application/json
-
-{
-    "action": "reject",
-    "data": {
-        "feedback": "请增加更多实际代码示例"
-    }
-}
-```
-
-## 工作流程图
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                         START                                    │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                     plan_topics                                  │
-│                  (AI 生成 3-5 个选题)                            │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│              ⏸️ INTERRUPT: human_select_topic                    │
-│                    (等待人工选题)                                 │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                      write_draft                                 │
-│                  (AI 根据选题写长文)                              │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│              ⏸️ INTERRUPT: human_review                          │
-│                    (等待人工审稿)                                 │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-              ┌───────────────┴───────────────┐
-              │                               │
-         [approved]                      [rejected]
-              │                               │
-              ▼                               │
-┌─────────────────────────┐                   │
-│    extract_visuals      │                   │
-│    (提炼图片要点)        │                   │
-└─────────────────────────┘                   │
-              │                               │
-              ▼                               │
-┌─────────────────────────┐                   │
-│    generate_images      │                   │
-│    (生成配图)           │                   │
-└─────────────────────────┘                   │
-              │                               │
-              ▼                               │
-┌─────────────────────────┐                   │
-│          END            │◀──────────────────┘
-│       (工作流完成)       │    (回到 write_draft 重写)
-└─────────────────────────┘
-```
-
-## 项目结构
-
-```
-backend/
-├── app/
-│   ├── api/
-│   │   └── v1/
-│   │       └── workflow.py      # 核心 API 接口
-│   ├── core/
-│   │   ├── config.py            # 配置管理
-│   │   └── db.py                # 数据库连接
-│   ├── graph/
-│   │   ├── nodes/               # LangGraph 节点
-│   │   │   ├── planner.py       # 选题规划
-│   │   │   ├── writer.py        # 文章撰写
-│   │   │   ├── visualizer.py    # 视觉内容
-│   │   │   └── human.py         # 人工介入
-│   │   ├── state.py             # 状态定义
-│   │   ├── workflow.py          # 工作流组装
-│   │   └── utils.py             # 工具函数
-│   ├── services/
-│   │   ├── llm_service.py       # LLM 服务 (火山引擎 Doubao)
-│   │   └── image_service.py     # 图片生成服务
-│   └── main.py                  # 应用入口
-├── scripts/
-│   └── init_db.sql              # 数据库初始化脚本
-├── requirements.txt
-├── .env
-└── README.md
-```
-
-## 注意事项
-
-1. **数据库连接**: 确保 PostgreSQL 服务运行且可访问
-2. **LLM 配置**: 在 `.env` 中配置火山引擎 Doubao API Key
-3. **状态持久化**: LangGraph Checkpointer 会自动创建所需表结构
-
-## License
-
-MIT
+仓库提供脱敏配置模板与演示素材。实际密钥、平台登录状态、运营数据、日志和运行时生成内容留在本地。

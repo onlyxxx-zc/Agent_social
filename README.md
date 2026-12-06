@@ -21,7 +21,7 @@
 
 ## 快速开始
 
-推荐从仓库根目录使用 Docker Compose 启动。先将 `.env.example` 复制为 `.env`，设置 `POSTGRES_PASSWORD` 和 `JWT_SECRET_KEY`，然后运行下面两条命令。
+推荐从仓库根目录使用 Docker Compose 启动。先将 `.env.example` 复制为 `.env`，设置 `POSTGRES_PASSWORD`、`JWT_SECRET_KEY` 和 `IMAGE_API_KEY`。若配图服务使用自定义地址或模型，一并填写 `IMAGE_BASE_URL` 和 `IMAGE_MODEL`。然后运行下面两条命令。
 
 ```bash
 docker volume create graph_xiaohongshu_pgdata
@@ -60,7 +60,7 @@ pip install -r requirements.txt
 
 ### 3. 配置环境变量
 
-将 `.env.example` 复制为 `.env`，按宿主机 PostgreSQL 配置填写数据库连接，并设置 `JWT_SECRET_KEY`。
+将 `.env.example` 复制为 `.env`，按宿主机 PostgreSQL 配置填写数据库连接，并设置 `JWT_SECRET_KEY` 和 `IMAGE_API_KEY`。
 
 ```env
 DATABASE_URL=postgresql+asyncpg://postgres:your_password@localhost:5432/langgraph_db
